@@ -64,6 +64,57 @@ function R2($debutTexte, $finTexte)
     return $ecart >= 0 && $ecart + 1 <= 5;
 }
 
+function R8($pdo, $id, $dateJourTexte)
+{
+    if (!ctype_digit((string) $id)) {
+        return ['R8 : numéro de réservation invalide.', 'erreur'];
+    }
+
+    $stmt = $pdo->prepare('SELECT * FROM reservations WHERE id = :id');
+    $stmt->execute([':id' => $id]);
+    $reservation = $stmt->fetch();
+    $dateJour = lireDate($dateJourTexte);
+
+    if ($reservation === false || $reservation['statut'] !== 'confirmee' || $dateJour === null) {
+        return ['R8 : réservation inconnue, déjà annulée ou date invalide.', 'erreur'];
+    }
+
+    $dateDebut = lireDate($reservation['date_debut']);
+    if ($dateDebut === null) {
+        return ['R8 : date de réservation invalide.', 'erreur'];
+    }
+
+    $ecart = (int) $dateJour->diff($dateDebut)->format('%r%a');
+    if ($ecart < 0) {
+        return ['R8 : la réservation a déjà commencé.', 'erreur'];
+    }
+
+    if ($ecart >= 7) {
+        $pourcentage = 100;
+    } elseif ($ecart >= 3) {
+        $pourcentage = 50;
+    } else {
+        $pourcentage = 0;
+    }
+
+    $remboursement = intdiv((int) $reservation['montant'] * $pourcentage, 100);
+    $miseAJour = $pdo->prepare(
+        "UPDATE reservations
+         SET statut = 'annulee', date_annulation = :date_annulation, remboursement = :remboursement
+         WHERE id = :id"
+    );
+    $miseAJour->execute([
+        ':date_annulation' => $dateJourTexte,
+        ':remboursement' => $remboursement,
+        ':id' => $id,
+    ]);
+
+    return [
+        'Annulation enregistrée. Remboursement : ' . number_format($remboursement, 0, '', ' ') . ' Ar.',
+        'succes',
+    ];
+}
+
 Flight::route('GET /', function () {
     afficher(null, 'succes', [], '2026-03-02');
 });
@@ -118,6 +169,15 @@ Flight::route('POST /reserver', function () {
     ]);
 
     afficher('Réservation enregistrée.', 'succes', [], $dateJour);
+});
+
+Flight::route('POST /annuler/@id', function ($id) {
+    $pdo = Database::connexion();
+    $donnees = Flight::request()->data->getData();
+    $dateJour = $donnees['date_jour'] ?? '2026-03-02';
+    [$message, $type] = R8($pdo, $id, $dateJour);
+
+    afficher($message, $type, [], $dateJour);
 });
 
 Flight::start();
