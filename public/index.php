@@ -64,6 +64,7 @@ function R2($debutTexte, $finTexte)
     return $ecart >= 0 && $ecart + 1 <= 5;
 }
 
+// R8
 function R8($pdo, $id, $dateJourTexte)
 {
     if (!ctype_digit((string) $id)) {
