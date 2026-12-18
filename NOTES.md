@@ -4,10 +4,10 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A | RATSIRESY Aromitia Fandresena | ETU004790 | Mitiaratsiresy |
+| Étudiant B | ANDRIANAIVO Sambatriniaina Shania| ETU004844 | Shania-ctr |
 
-Adresse du dépôt public : 
+Adresse du dépôt public : `https://github.com/Mitiaratsiresy/cantine-s3-RATSIRESY-ANDRIANAIVO.git`
 
 ---
 
@@ -80,7 +80,7 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ## Nos décisions
 
-(Écrivez ici les choix du binôme : où se trouve chaque règle, pourquoi, les difficultés.)
+La route `POST /reserver` et les contrôles R1 et R2 sont dans `public/index.php`. R1 vérifie le nom, les couverts et l'existence du menu. R2 vérifie les dates et la durée de la période. Si ces contrôles passent, une requête préparée enregistre une réservation confirmée avec un montant de 0. Les règles R3 et R4 ainsi que la route d'annulation R8 restent à réaliser; le calcul de prix R5-R7 est attribué à l'étudiant B.
 
 ---
 
@@ -88,12 +88,8 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. Les champs du navigateur ne suffisent pas, car les contrôles côté client peuvent être contournés en envoyant directement une requête HTTP ou en modifiant le formulaire. Le serveur doit donc vérifier lui-même chaque valeur avant l'enregistrement.
+2. Dans la requête de disponibilité R4, la somme doit porter uniquement sur les lignes dont `statut = 'confirmee'`. Si ce filtre est oublié, une réservation annulée occupe encore des places dans le calcul et la cantine peut refuser à tort de nouvelles demandes. R4 n'est pas encore implémentée dans le code actuel.
+3. Un ordre fixe garantit que le premier message affiché est prévisible et correspond à la priorité du sujet. Par exemple, un client vide avec une date au mauvais format viole R1 et R2; R1 est contrôlée en premier, donc c'est le message R1 qui s'affiche.
 
-### Niveau 2
 
-1. 
-2. 
-3. 

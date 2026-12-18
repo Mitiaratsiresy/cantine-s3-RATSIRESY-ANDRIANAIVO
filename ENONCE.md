@@ -174,7 +174,7 @@ Répondez en quelques phrases dans `NOTES.md`.
 | T1 | Route `POST /reserver` : lecture du formulaire, enregistrement avec montant 0, message de résultat | A | B |
 | T2 | R1 et R2 : validation des saisies et des dates | A | B |
 | T3 | R3 et R4 : délai et disponibilité | B | A |
-| T4 | Jeux d'essai du niveau 1 : A teste le code de B, B teste le code de A. Réponses aux questions. | A et B | |
+| T4 | Jeux d'essai du niveau 1 : A teste le code de B, B teste le code de A. Réponses aux questions. | A et B | R3 (écart ≥ 2 jours, date du jour prise dans le formulaire) et R4 (boucle sur chaque jour, réservations confirmee seulement, total ≤ 120) conformes à l'énoncé, messages « R3 : » et « R4 : ». Remarques : fichier de test public/index2.php à ne pas envoyer sur Git ; new DateTime suppose des dates déjà validées par R2 ; R3 et R4 à brancher dans public/index.php après R2.|
 
 *Conseil : B n'a pas besoin d'attendre T1. B peut écrire dès le début le calcul des couverts déjà réservés un jour donné, dans un fichier à part, puis faire `git pull` quand A a poussé T1. Un fichier par tâche limite les conflits.*
 
