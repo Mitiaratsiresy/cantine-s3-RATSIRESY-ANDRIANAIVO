@@ -22,6 +22,47 @@ function afficher($message, $type, $saisie, $dateJour)
     ]);
 }
 
+function R1($pdo, $client, $menu, $couverts)
+{
+    if (mb_strlen($client) < 1 || mb_strlen($client) > 40) {
+        return false;
+    }
+
+    if (!ctype_digit($couverts) || (int) $couverts < 1 || (int) $couverts > 50) {
+        return false;
+    }
+
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM menus WHERE code = :code');
+    $stmt->execute([':code' => $menu]);
+
+    return (int) $stmt->fetchColumn() > 0;
+}
+
+function lireDate($texte)
+{
+    $date = DateTime::createFromFormat('!Y-m-d', $texte);
+
+    if ($date === false || $date->format('Y-m-d') !== $texte) {
+        return null;
+    }
+
+    return $date;
+}
+
+function R2($debutTexte, $finTexte)
+{
+    $debut = lireDate($debutTexte);
+    $fin = lireDate($finTexte);
+
+    if ($debut === null || $fin === null) {
+        return false;
+    }
+
+    $ecart = (int) $debut->diff($fin)->format('%r%a');
+
+    return $ecart >= 0 && $ecart + 1 <= 5;
+}
+
 Flight::route('GET /', function () {
     afficher(null, 'succes', [], '2026-03-02');
 });
@@ -37,6 +78,17 @@ Flight::route('POST /reserver', function () {
     $dateFin = $donnees['date_fin'] ?? '';
     $dateJour = $donnees['date_jour'] ?? '2026-03-02';
 
+    // R1 puis R2 : le premier refus s'affiche seul, rien n'est enregistré.
+    // Les contrôles R3 et R4 viendront ici (T3).
+    if (!R1($pdo, $client, $menu, $couverts)) {
+        afficher('R1 : nom, menu ou nombre de couverts invalide.', 'erreur', $donnees, $dateJour);
+        return;
+    }
+
+    if (!R2($dateDebut, $dateFin)) {
+        afficher('R2 : dates invalides ou durée supérieure à 5 jours.', 'erreur', $donnees, $dateJour);
+        return;
+    }
 
     $stmt = $pdo->prepare(
         "INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
