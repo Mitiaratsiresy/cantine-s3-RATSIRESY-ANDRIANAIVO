@@ -80,7 +80,7 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ## Nos décisions
 
-La route `POST /reserver` et les contrôles R1 et R2 sont dans `public/index.php`. R1 vérifie le nom, les couverts et l'existence du menu. R2 vérifie les dates et la durée de la période. Si ces contrôles passent, une requête préparée enregistre une réservation confirmée avec un montant de 0. Les règles R3 et R4 ainsi que la route d'annulation R8 restent à réaliser; le calcul de prix R5-R7 est attribué à l'étudiant B.
+La route `POST /reserver` et les contrôles R1 et R2 sont dans `public/index.php`. R1 vérifie le nom, les couverts et l'existence du menu. R2 vérifie les dates et la durée de la période. R3 et R4 sont gérées par `App\Disponibilite`. Si tous les contrôles passent, une requête préparée enregistre une réservation confirmée avec un montant de 0. La route `POST /annuler/@id` applique R8 et conserve la ligne en changeant son statut. Le calcul de prix R5-R7 reste à réaliser par l'étudiant B.
 
 ---
 
@@ -89,7 +89,7 @@ La route `POST /reserver` et les contrôles R1 et R2 sont dans `public/index.php
 ### Niveau 1
 
 1. Les champs du navigateur ne suffisent pas, car les contrôles côté client peuvent être contournés en envoyant directement une requête HTTP ou en modifiant le formulaire. Le serveur doit donc vérifier lui-même chaque valeur avant l'enregistrement.
-2. Dans la requête de disponibilité R4, la somme doit porter uniquement sur les lignes dont `statut = 'confirmee'`. Si ce filtre est oublié, une réservation annulée occupe encore des places dans le calcul et la cantine peut refuser à tort de nouvelles demandes. R4 n'est pas encore implémentée dans le code actuel.
+2. Dans la requête de disponibilité R4, la somme porte uniquement sur les lignes dont `statut = 'confirmee'`. Si ce filtre est oublié, une réservation annulée occupe encore des places dans le calcul et la cantine peut refuser à tort de nouvelles demandes.
 3. Un ordre fixe garantit que le premier message affiché est prévisible et correspond à la priorité du sujet. Par exemple, un client vide avec une date au mauvais format viole R1 et R2; R1 est contrôlée en premier, donc c'est le message R1 qui s'affiche.
 
 
